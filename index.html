@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#742334">
+<meta name="theme-color" content="#642233">
 <meta name="robots" content="noindex,nofollow">
 <title>Le concours de sons de Théo</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
 <style>
 /* Teintes : rouge par défaut et pour Ninho, bleu pour PLK */
-:root{--high:#742334;--low:#3a2028;--shade:#2a141b;--panel:#ffffff1f}
-:root:has([data-t=plk]){--high:#24599c;--low:#1f3250;--shade:#13223a}
+:root{--bg:#642233;--shade:#2a141b;--panel:#ffffff1f}
+:root:has([data-t=plk]){--bg:#224a80;--shade:#13223a}
 :root{color-scheme:dark;--red:#ff2d3d;--soft:#ffffffc7;--glass:#ffffff1c;
   --t:max(14px,env(safe-area-inset-top));--b:max(16px,env(safe-area-inset-bottom))}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html{background:var(--high);overscroll-behavior:none}
+html,body{background:var(--bg)}
+html{overscroll-behavior:none}
 body{margin:0;color:#fff;font:500 16px/1.4 Geist,-apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow-x:clip}
 h1,h2{margin:0;font-weight:700;font-size:clamp(28px,8vw,36px);line-height:1.05;letter-spacing:-.045em;text-wrap:balance}
 h1:focus,h2:focus{outline:none}
@@ -29,7 +30,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .text{min-height:56px;width:100%;color:var(--soft)}
 
 /* Toute l'appli tient dans une colonne, un écran à la fois */
-main{position:relative;height:100vh;height:100dvh;min-height:540px;max-width:480px;margin:auto;overflow:hidden;background:linear-gradient(var(--high),var(--low) 75%)}
+main{position:relative;height:100vh;height:100dvh;min-height:540px;max-width:480px;margin:auto;overflow:hidden;background:var(--bg)}
 .screen{position:absolute;inset:0;padding:calc(var(--t) + 60px) 18px var(--b);display:flex;flex-direction:column}
 .top{position:absolute;z-index:5;top:var(--t);left:18px;right:18px;height:44px;display:flex;align-items:center;gap:14px}
 .steps{flex:1;display:flex;gap:4px}
@@ -52,9 +53,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .pair button::after{content:"";position:absolute;z-index:3;inset:0;border-radius:26px;transition:box-shadow .18s}
 .pair [aria-pressed=true]::after{box-shadow:inset 0 0 0 2px #fff}
 .pair:has([aria-pressed=true]) [aria-pressed=false]{opacity:.6}
-.pair .say{color:#000;font-size:clamp(30px,9vw,40px);font-weight:700;letter-spacing:-.05em;line-height:1.02;padding:20px 22px}
+.pair .say{color:#000;font-size:clamp(30px,9vw,40px);font-weight:700;letter-spacing:-.05em;line-height:1.02;padding:20px 22px;align-items:center;justify-content:center;text-align:center}
 .pair .say.a{background:var(--red)}.pair .say.b{background:#fff}.pair .say.c{background:#ffc4c9}.pair .say.d{background:#ffffff33;color:#fff}
-.pair:has(.say.d){grid-template-rows:repeat(4,minmax(0,1fr))}.pair:has(.say.d) .say{font-size:clamp(23px,6.8vw,28px);letter-spacing:-.04em;line-height:1.08;align-items:center;padding:12px 22px}
+.pair:has(.say.d){grid-template-columns:repeat(2,minmax(0,1fr))}.pair:has(.say.d) .say{font-size:clamp(20px,6.1vw,26px);letter-spacing:-.04em;line-height:1.1;padding:16px}
 /* Blind test bonus */
 #test{gap:12px}
 #test .card{background:linear-gradient(150deg,#ff5a64,#d3182a 60%,#8f1022);padding:18px 20px}
@@ -465,7 +466,7 @@ function verdict(wins,said){
 
 function tint(plk){
   document.querySelector('main').dataset.t=plk?'plk':'';
-  document.querySelector('meta[name=theme-color]').content=plk?'#24599c':'#742334';
+  document.querySelector('meta[name=theme-color]').content=plk?'#224a80':'#642233';
 }
 function show(id){
   document.querySelectorAll('.conf').forEach(c=>c.remove());
