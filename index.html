@@ -3,15 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#642233">
+<meta name="theme-color" content="#151517">
 <meta name="robots" content="noindex,nofollow">
 <title>Le concours de sons de Théo</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
 <style>
-/* Teintes : rouge par défaut et pour Ninho, bleu pour PLK */
-:root{--bg:#642233;--shade:#2a141b;--panel:#ffffff1f}
-:root:has([data-t=plk]){--bg:#224a80;--shade:#13223a}
+/* Fond gris foncé ; le rouge (Ninho) et le bleu (PLK) restent sur les cartes */
+:root{--bg:#151517;--shade:#0b0b0c;--panel:#ffffff1f}
 :root{color-scheme:dark;--red:#ff2d3d;--soft:#ffffffc7;--glass:#ffffff1c;
   --t:max(14px,env(safe-area-inset-top));--b:max(16px,env(safe-area-inset-bottom))}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -51,8 +50,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .name2{position:relative;z-index:2;font-size:clamp(21px,6.2vw,26px);font-weight:700;letter-spacing:-.04em;line-height:1.08}
 .name2 small{display:block;margin-top:4px;font-size:16px;font-weight:500;letter-spacing:-.01em;color:#ffffffd0}
 .pair button::after{content:"";position:absolute;z-index:3;inset:0;border-radius:26px;transition:box-shadow .18s}
-.pair [aria-pressed=true]::after{box-shadow:inset 0 0 0 2px #fff}
+.pair [aria-pressed=true]::after{box-shadow:inset 0 0 0 1px #fff}
 .pair:has([aria-pressed=true]) [aria-pressed=false]{opacity:.6}
+.pair .auto .disc::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#fff var(--p,0%),#ffffff4d 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(closest-side,#0000 calc(100% - 3px),#000 calc(100% - 2px))}
 .pair .say{color:#000;font-size:clamp(30px,9vw,40px);font-weight:700;letter-spacing:-.05em;line-height:1.02;padding:20px 22px;align-items:center;justify-content:center;text-align:center}
 .pair .say.a{background:var(--red)}.pair .say.b{background:#fff}.pair .say.c{background:#ffc4c9}.pair .say.d{background:#ffffff33;color:#fff}
 .pair:has(.say.d){grid-template-columns:repeat(2,minmax(0,1fr))}.pair:has(.say.d) .say{font-size:clamp(20px,6.1vw,26px);letter-spacing:-.04em;line-height:1.1;padding:16px}
@@ -400,10 +400,10 @@ const CAT={
 };
 for(const a in CAT)CAT[a]=CAT[a].map(([id,title,feat])=>({id,title,feat,artist:a}));
 const BYID=Object.fromEntries([...CAT.ninho,...CAT.plk].map(x=>[x.id,x]));
-/* Le tournoi : à chaque partie, 4 sons de Ninho et 4 sons de PLK sont tirés parmi ceux-ci. */
+/* Le concours qui mène au cadeau : ces 4 sons de Ninho et ces 4 sons de PLK, duels tirés au sort. */
 const SONGS={
-  ninho:[652380172,1572268722,898651622,132929042,479801762,898651532,479801712,652380182,652380252,1623327532,132929054,377447721],
-  plk:[737940742,3862146511,472899622,2222984667,622552272,3862146611,709488522,1036867162,2222984647,737940772,622552252,545674872]
+  ninho:[652380172,1572268722,898651532,652380182],
+  plk:[622552272,737940742,2222984667,709488522]
 };
 for(const a in SONGS)SONGS[a]=SONGS[a].map(id=>BYID[id]);
 /* Les questions : quatre réponses. Pour chacune : le texte, les points donnés à chaque concert,
@@ -466,7 +466,6 @@ function verdict(wins,said){
 
 function tint(plk){
   document.querySelector('main').dataset.t=plk?'plk':'';
-  document.querySelector('meta[name=theme-color]').content=plk?'#224a80':'#642233';
 }
 function show(id){
   document.querySelectorAll('.conf').forEach(c=>c.remove());
@@ -507,7 +506,7 @@ async function play(id,still,note){
     await audio.play();
   }catch(e){
     if(!still()||e?.name==='AbortError')return;
-    if(e?.name==='NotAllowedError'){$(note).textContent='Appuie sur lecture pour lancer le son.';return}
+    if(e?.name==='NotAllowedError'){blocked=note!=='tnote';$(note).textContent=blocked?'Touche un son pour lancer la musique.':'Appuie sur lecture pour lancer le son.';return}
     delete cache[id];audio.dataset.id='';
     $(note).textContent="Le son ne se lance pas. Vérifie internet et réessaie.";
     if(note==='tnote'){$('tnext').textContent='Passer ce son';$('tnext').style.visibility=''}
@@ -517,31 +516,60 @@ function sync(){
   const on=!audio.paused&&!audio.ended;
   $('tplay').classList.toggle('on',on);$('tplay').setAttribute('aria-label',on?'Pause':'Écouter');
   document.querySelectorAll('.pair [data-side]').forEach(b=>{
-    const p=on&&b.dataset.side===String(sel?.id);
+    const p=on&&b.dataset.side===String(now?.id);
     b.classList.toggle('on',p);b.setAttribute('aria-label',(p?'Mettre en pause ':'Écouter ')+b.dataset.name);
   });
 }
 for(const e of['play','pause','ended'])audio.addEventListener(e,sync);
 
 const ICONS='<span class="disc"><svg class="go" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg><svg class="pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></span>';
+/* Un duel : les deux sons s'enchaînent tout seuls, EXTRACT secondes chacun.
+   Toucher une carte la choisit et arrête l'enchaînement. */
+const EXTRACT=10;
+let now=null,auto=null,blocked=false;
+function stopDuel(){now=auto=sel=null;audio.pause()}
 function duelCards(two,box,btn,note){
-    $(box).innerHTML=two.map(x=>`<button data-side="${x.id}" data-name="${esc(x.title)}" aria-pressed="false"><img alt="" hidden><span class="name2">${esc(x.title)}<small>${ARTISTS[x.artist].name}</small></span>${ICONS}</button>`).join('');
-    [...$(box).children].forEach((b,i)=>{
-      const x=two[i];
-      b.onclick=()=>{
-        if(sel===x&&!audio.paused){audio.pause();return}
-        sel=x;
-        [...$(box).children].forEach(y=>y.setAttribute('aria-pressed',y===b));
-        $(btn).disabled=false;$(btn).textContent='Je garde ce son';
-        if(audio.dataset.id!==String(x.id))audio.pause();
-        play(x.id,()=>sel===x,note);sync();
-      };
-      track(x.id).then(d=>{const m=b.querySelector('img');m.src=d.album.cover_big;m.hidden=false}).catch(()=>{});
-    });
-    sync();
+  stopDuel();
+  $(box).innerHTML=two.map(x=>`<button data-side="${x.id}" data-name="${esc(x.title)}" aria-pressed="false"><img alt="" hidden><span class="name2">${esc(x.title)}<small>${ARTISTS[x.artist].name}</small></span>${ICONS}</button>`).join('');
+  const cards=[...$(box).children];
+  const listen=i=>{
+    const x=now=two[i];
+    if(audio.dataset.id===String(x.id))audio.currentTime=0;else audio.pause();
+    cards.forEach((c,k)=>{c.classList.toggle('auto',!!auto&&k===i);c.style.setProperty('--p','0%')});
+    play(x.id,()=>now===x,note);sync();
+  };
+  const chain=i=>{
+    const me=auto={x:two[i],card:cards[i],next(){
+      if(me.last){auto=now=null;audio.pause();cards.forEach(c=>c.classList.remove('auto'))}
+      else{chain(1-i);auto.last=true}
+    }};
+    listen(i);
+  };
+  cards.forEach((b,i)=>{
+    const x=two[i];
+    b.onclick=()=>{
+      /* tout premier son : le téléphone attend un geste avant de jouer */
+      if(blocked){blocked=false;chain(i);return}
+      auto=null;cards.forEach(c=>c.classList.remove('auto'));
+      if(sel===x&&now===x&&!audio.paused){audio.pause();return}
+      sel=x;
+      cards.forEach(y=>y.setAttribute('aria-pressed',y===b));
+      $(btn).disabled=false;$(btn).textContent='Je garde ce son';
+      if(now===x&&!audio.paused)return;
+      if(now===x&&audio.dataset.id===String(x.id)&&!audio.ended){play(x.id,()=>now===x,note);return}
+      listen(i);
+    };
+    track(x.id).then(d=>{const m=b.querySelector('img');m.src=d.album.cover_big;m.hidden=false}).catch(()=>{});
+  });
+  chain(0);
 }
+audio.addEventListener('timeupdate',()=>{
+  if(!auto||audio.paused||audio.dataset.id!==String(auto.x.id))return;
+  auto.card.style.setProperty('--p',Math.min(100,100*audio.currentTime/EXTRACT)+'%');
+  if(audio.currentTime>=EXTRACT)auto.next();
+});
 function round(){
-  const s=STEPS[n],isDuel=Array.isArray(s);sel=null;audio.pause();
+  const s=STEPS[n],isDuel=Array.isArray(s);stopDuel();
   $('note').textContent='';
   $('steps').innerHTML=STEPS.map((_,i)=>`<i class="${i<n?'ok':i===n?'now':''}"></i>`).join('');
   $('steps').setAttribute('aria-label',`Étape ${n+1} sur ${STEPS.length}`);
@@ -567,7 +595,7 @@ $('next').onclick=()=>{if(sel){const[t,i]=STEPS[n];wins[t][i]=sel;forward()}};
 
 /* Recommencer du début, depuis n'importe quel écran */
 $('restart').onclick=()=>{
-  if(!$('test').hidden||!$('cup').hidden){cur=sel=null;audio.pause();hub();return}
+  if(!$('test').hidden||!$('cup').hidden){cur=null;stopDuel();hub();return}
   saved=false;
   audio.pause();n=0;cur=null;wins=[[],[],[]];said=[];win=null;draw();
   document.querySelectorAll('.conf').forEach(c=>c.remove());
@@ -576,7 +604,7 @@ $('restart').onclick=()=>{
 
 /* Le cadeau : le concert logique */
 function gift(){
-  audio.pause();
+  stopDuel();
   win=verdict(wins,said);
   const w=SHOWS[win.key],a=ARTISTS[w.artist];
   $('who').src=a.pic;$('who').style.objectPosition=w.artist==='plk'?'22% 20%':'';$('artist').textContent=a.name;$('where').innerHTML=`${w.place}<br>${w.date}`;
@@ -670,7 +698,7 @@ $('cupback').onclick=$('kinghub').onclick=()=>{audio.pause();hub()};
 $('kingagain').onclick=()=>{audio.pause();cupSetup()};
 function cupRound(){
   const c=S.cup,{field,i}=cupState(c),all=c.seed.length-1,done=c.picks.length;
-  sel=null;audio.pause();
+  stopDuel();
   $('ctitle').textContent=NAMES[field.length];
   $('csub').textContent=field.length>2?`Duel ${i+1} sur ${field.length/2}`:'Le dernier duel';
   $('steps').innerHTML=`<i class="ok" style="flex:${done}" ${done?'':'hidden'}></i><i style="flex:${all-done}"></i>`;
@@ -782,9 +810,9 @@ function confetti(){
     document.querySelector('main').append(s);setTimeout(()=>s.remove(),5000);
   }
 }
-draw();round();
+draw();
 /* S'il a déjà choisi son concert, il revient directement sur le site */
-if(SHOWS[S.gift]){saved=true;win={key:S.gift};ticket(S.gift);hub()}
+if(SHOWS[S.gift]){saved=true;win={key:S.gift};ticket(S.gift);hub()}else round();
 }
 </script>
 </body>
